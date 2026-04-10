@@ -1,176 +1,241 @@
-import React,{useState,useEffect} from 'react'
-import { Link,Navigate } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { Link, Navigate } from 'react-router-dom'
 import axios from 'axios'
-import Header3 from "../headers/Header3"
+import Header from "../headers/Header"
+import { API_URL } from '../config'
+import './Modules.css'
 
 const Alumini = () => {
-    const [search,setSearch] = useState(null);
-    const [data,setData] = useState ([]);
-  
-    const [presentuser,setpresentuser] = useState("")
-    
-    const [aluminidata,setAluminidata] = useState({
-        fullname:"",
-        email:"",
-        collegeId:"",
-        mobile:"",
-        skill:"",
-        branch:"",
-        job:"---",
-        currentjoblocation:"---",
-        currentcompany:"---",
-        password:"",
-        confirmpassword:""
-    })  
+    const [search, setSearch] = useState("");
+    const [data, setData] = useState([]);
+    const [recommendedAlumni, setRecommendedAlumni] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const {fullname,collegeId,email,mobile,skill,branch,job,currentcompany,currentjoblocation,password,confirmpassword} = aluminidata
-    
-    useEffect(()=>{
-
-        axios.get('https://vjitstudentshubserver.cyclic.app/allaluminis',{headers : {'x-token' : localStorage.getItem('token')}}).then(res => 
-                !search ? setData(res.data) : setData(res.data.filter(profile => profile.collegeId.includes(search.toUpperCase()) | profile.skill.toLowerCase().includes(search.toLowerCase()) | profile.job.toLowerCase().includes(search.toLowerCase())  |  profile.currentcompany.toLowerCase().includes(search.toLowerCase()) |  profile.currentjoblocation.toLowerCase().includes(search.toLowerCase()) | profile.branch.includes(search.toUpperCase()))))
-        
-        axios.get('https://vjitstudentshubserver.cyclic.app/getpresentuser',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
+    useEffect(() => {
+        const fetchProfiles = async () => {
+            try {
+                setLoading(true);
+                const res = await axios.get(`${API_URL}/allaluminis`, { 
+                    headers: { 'x-token': localStorage.getItem('token') } 
+                });
+                
+                if (search.trim()) {
+                    const filtered = res.data.filter(profile =>
+                        profile.collegeId.toUpperCase().includes(search.toUpperCase()) ||
+                        profile.skill.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.job.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.currentcompany.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.currentjoblocation.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.branch.toUpperCase().includes(search.toUpperCase()) ||
+                        profile.fullname.toLowerCase().includes(search.toLowerCase())
+                    );
+                    setData(filtered);
+                } else {
+                    setData(res.data);
+                }
+                setLoading(false);
+            } catch (err) {
+                setError("Failed to load alumni profiles");
+                setLoading(false);
             }
-        }).then(res => setpresentuser(res.data))
+        };
 
-    },[search])
+        const fetchRecommendations = async () => {
+            if (!search.trim()) {
+                try {
+                    const res = await axios.get(`${API_URL}/recommendations/alumni`, {
+                        headers: { 'x-token': localStorage.getItem('token') }
+                    });
+                    setRecommendedAlumni(res.data);
+                } catch (err) {
+                    console.error("Failed to fetch recommendations");
+                }
+            }
+        };
 
-    
+        fetchProfiles();
+        fetchRecommendations();
+    }, [search])
 
-    const aluminichangeHandler = e =>{
-        setAluminidata({...aluminidata,[e.target.name]:e.target.value})
-    }
-
-    const aluminisubmithandler = e =>{
-        e.preventDefault();
-        if(collegeId && email && fullname && mobile && skill && branch && password && confirmpassword )
-        {
-            axios.post("https://vjitstudentshubserver.cyclic.app/aluminiregister",aluminidata).then(
-                res => { console.log(res.data.update); alert(res.data.message); }
-            )  
-            
-            setAluminidata({...aluminidata,fullname:[''],collegeId:[''],email:[''],mobile:[''],branch:[''],password:[''],confirmpassword:[''],skill:['']});
-        }
-        else{
-            alert("please fill valid info")
-        }
-    }
-    if(!localStorage.getItem('token')){
+    if (!localStorage.getItem('token')) {
         return <Navigate to='/login' />
     }
-    
 
+    const handleSearch = (value) => {
+        setSearch(value);
+    };
 
-
-    const searchHandler = e =>{
-        e.preventDefault();
-        console.log(search);
-        axios.get('https://vjitstudentshubserver.cyclic.app/allaluminis').then(res => 
-                !search ? console.log(res.data) : console.log(res.data.filter(profile => profile.collegeId===search | profile.email.toLowerCase()===search | profile.branch.toUpperCase()===search)))
-                
-    }
-
-    
-    
     return (
         <div>
-            <Header3 />
-            
-            <section className="container">
-                <h1 className="large " style={{"color":"orange","marginTop":"20px"}}>Alumini's Hub</h1>
-                
-
-            <nav className="navbar navbar-light">
-                <div className="container-fluid">
-                    <h3 className="navbar-brand">Browse and connect with Alumini <span style={{color:"blue"}}> 🤝 </span></h3>
-
-                    <form className="d-flex" onSubmit={searchHandler} >
-                        <input className="form-control me-2" type="text" onChange={e => setSearch(e.target.value)} placeholder="clgId /comp /skill /branch" aria-label="Search" />
-                        <input className="btn btn-outline-success" type="submit" value="search" />
-                    </form>
-                    
-                </div>
-            </nav>
-
-
-                <div className="profiles ">
-                <div className = "row" >
-                    {data.length>=1 ? 
-                    data.map((profile,index) => 
-                        <div className='col-md-4' key={index}>
-                        <div className="profile bg-light card " style={{"margin":"10px","width": "20rem",boxShadow: "10px 10px 5px lightblue"}}>
-                        <center>
-                            <img 
-                                className="round-img"
-                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
-                                height="100" width="150"
-                                alt="userPhoto"
-                            />
-                            <div>
-                                <h2 style={{"color":"green"}}>{profile.fullname}</h2>
-                                <h3>{profile.collegeId}</h3>
-                                <h4>{profile.branch}</h4>
-                                {profile.pg ? <p>{profile.pg}</p>: <p>---</p>}
-                                {profile.job ? <p>{profile.job}</p>: <p>---</p>}
-                                {profile.currentcompany ? <p>{profile.currentcompany}</p>: <p>---</p>}
-                                {profile.currentjoblocation ? <p>{profile.currentjoblocation}</p>: <p>---</p>}
-                                
-                                {/* <p>{profile.mobile}</p>*/}
-                                <Link to={`/indprofile2/${profile._id}`} className="btn btn-primary">View Profile</Link>
-                            </div>
-
-                            <ul>
-                                {profile.skill.split(",").map((skill,index) => <li key={index} className="text-primary" style={{listStyleType:"none",marginLeft:"-30px"}}>{skill}</li>
-                                    )}
-                                
-                            </ul>
-                        </center>
+            <Header />
+            <div className="module-wrapper">
+                <div className="module-section">
+                    {/* Search Header */}
+                    <div className="module-header">
+                        <div>
+                            <h1>🎓 Alumni Network</h1>
+                            <p>Connect with our successful alumni and explore career paths</p>
                         </div>
-                        </div>
-                        )
-                    : <h4>Loading...</h4>}
-                </div>
-                </div>
-                <br /><br />
-
-
-                
-                    {presentuser === "19911A1234" ?
-                    <div>
-                        <center>
-                            <h1>Add New Alumini profile </h1>
-                        <form onSubmit={aluminisubmithandler}>
-                            <input type="text" className="form-control-lg m-1 border" value={fullname} name="fullname" placeholder="fullname" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={collegeId} name="collegeId" placeholder="collegeId [A-]" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={branch} name="branch" placeholder="branch" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={email} name="email" placeholder="Email" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={mobile} name="mobile" placeholder="Mobile" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={skill} name="skill" placeholder="skills" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={job} name="job" placeholder="job" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={currentcompany} name="currentcompany" placeholder="current Company" onChange={aluminichangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={currentjoblocation} name="currentjoblocation" placeholder="current  Job Location" onChange={aluminichangeHandler} /><br />
-                            <input type="password" className="form-control-lg m-1 border" value={password} name="password" placeholder="password" onChange={aluminichangeHandler} /><br />
-                            <input type="password" className="form-control-lg m-1 border" value={confirmpassword} name="confirmpassword" placeholder="confirmpassword" onChange={aluminichangeHandler} /><br />
-                            <input type="submit" className="btn btn-primary" value="submit" /><br /><br />
-                        </form>
-                        </center>
                     </div>
-                    :
-                    null
-                    }
 
-                    <br /><br /><br /><br /><br /><br /><br />
-                
+                    {/* Search Box */}
+                    <div style={{ marginBottom: '2rem' }}>
+                        <input
+                            type="text"
+                            placeholder="Search by name, college ID, company, skill, or location..."
+                            value={search}
+                            onChange={(e) => handleSearch(e.target.value)}
+                            className="search-input"
+                            style={{
+                                width: '100%',
+                                padding: '1rem',
+                                border: '2px solid var(--border)',
+                                borderRadius: '10px',
+                                fontSize: '1rem',
+                                transition: 'all 0.3s ease'
+                            }}
+                        />
+                    </div>
 
-            </section>
+                    {error && <div className="error-message">⚠️ {error}</div>}
 
-    
+                    {/* Recommended Alumni */}
+                    {!search && recommendedAlumni.length > 0 && (
+                        <div style={{ marginBottom: '3rem' }}>
+                            <h2 style={{ color: 'var(--dark)', marginBottom: '1.5rem' }}>🌟 Recommended Alumni</h2>
+                            <div className="items-grid">
+                                {recommendedAlumni.slice(0, 6).map((profile, idx) => (
+                                    <div key={idx} className="item-card">
+                                        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                                            <img
+                                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
+                                                alt={profile.fullname}
+                                                style={{
+                                                    width: '80px',
+                                                    height: '80px',
+                                                    borderRadius: '50%',
+                                                    border: '3px solid var(--primary)',
+                                                    objectFit: 'cover'
+                                                }}
+                                            />
+                                        </div>
+                                        <h3 style={{ marginBottom: '0.5rem' }}>{profile.fullname}</h3>
+                                        <p style={{ color: 'var(--gray)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
+                                            {profile.collegeId} • {profile.branch}
+                                        </p>
+                                        {profile.job && <p style={{ fontSize: '0.85rem', margin: '0.25rem 0' }}>💼 {profile.job}</p>}
+                                        {profile.currentcompany && <p style={{ fontSize: '0.85rem', margin: '0.25rem 0' }}>🏢 {profile.currentcompany}</p>}
+                                        
+                                        {/* Match Badge */}
+                                        <div style={{
+                                            backgroundColor: 'var(--lighter)',
+                                            padding: '0.5rem',
+                                            borderRadius: '8px',
+                                            marginTop: '0.75rem',
+                                            marginBottom: '0.75rem',
+                                            fontSize: '0.85rem',
+                                            fontWeight: '600',
+                                            color: 'var(--primary)'
+                                        }}>
+                                            ⭐ {Math.round(profile.similarityScore * 100)}% Match
+                                        </div>
 
+                                        <Link to={`/indprofilee2/${profile._id}`} className="action-button">View Profile</Link>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* All Alumni */}
+                    <div>
+                        <h2 style={{ color: 'var(--dark)', marginBottom: '1.5rem' }}>
+                            {search ? `Search Results (${data.length})` : 'All Alumni'}
+                        </h2>
+                        
+                        {loading ? (
+                            <div style={{ textAlign: 'center', padding: '2rem' }}>
+                                <div className="loading-spinner" />
+                                <p>Loading profiles...</p>
+                            </div>
+                        ) : data.length > 0 ? (
+                            <div className="items-grid">
+                                {data.map((profile, idx) => (
+                                    <div key={idx} className="item-card">
+                                        <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                                            <img
+                                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
+                                                alt={profile.fullname}
+                                                style={{
+                                                    width: '80px',
+                                                    height: '80px',
+                                                    borderRadius: '50%',
+                                                    border: '3px solid var(--secondary)',
+                                                    objectFit: 'cover'
+                                                }}
+                                            />
+                                        </div>
+                                        <h3 style={{ marginBottom: '0.5rem' }}>{profile.fullname}</h3>
+                                        <p style={{ color: 'var(--gray)', fontSize: '0.9rem', marginBottom: '0.75rem' }}>
+                                            📧 {profile.collegeId}
+                                        </p>
+                                        <p style={{ color: 'var(--primary)', fontWeight: '600', fontSize: '0.9rem', marginBottom: '0.75rem' }}>
+                                            🎓 {profile.branch}
+                                        </p>
+                                        
+                                        {profile.pg && <p style={{ fontSize: '0.85rem', margin: '0.25rem 0' }}>📚 {profile.pg}</p>}
+                                        {profile.job && <p style={{ fontSize: '0.85rem', margin: '0.25rem 0' }}>💼 {profile.job}</p>}
+                                        {profile.currentcompany && <p style={{ fontSize: '0.85rem', margin: '0.25rem 0' }}>🏢 {profile.currentcompany}</p>}
+                                        {profile.currentjoblocation && <p style={{ fontSize: '0.85rem', margin: '0.25rem 0' }}>📍 {profile.currentjoblocation}</p>}
+
+                                        {/* Skills */}
+                                        {profile.skill && (
+                                            <div style={{ marginTop: '0.75rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                                {profile.skill.split(",").slice(0, 2).map((skill, i) => (
+                                                    <span key={i} className="badge" style={{
+                                                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                                        color: 'var(--primary)',
+                                                        fontSize: '0.75rem',
+                                                        padding: '0.25rem 0.75rem',
+                                                        borderRadius: '12px'
+                                                    }}>
+                                                        {skill.trim()}
+                                                    </span>
+                                                ))}
+                                                {profile.skill.split(",").length > 2 && (
+                                                    <span className="badge" style={{
+                                                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                                        color: 'var(--primary)',
+                                                        fontSize: '0.75rem',
+                                                        padding: '0.25rem 0.75rem',
+                                                        borderRadius: '12px',
+                                                        fontWeight: '600'
+                                                    }}>
+                                                        +{profile.skill.split(",").length - 2}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        <Link to={`/indprofilee2/${profile._id}`} className="action-button" style={{ marginTop: '0.75rem' }}>
+                                            View Profile
+                                        </Link>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="empty-state">
+                                <p>📭 No alumni found</p>
+                                {search && <p style={{ fontSize: '0.9rem' }}>Try adjusting your search criteria</p>}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }
 
 export default Alumini
+

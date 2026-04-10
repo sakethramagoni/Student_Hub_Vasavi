@@ -1,10 +1,11 @@
 import React from 'react'
 import { BrowserRouter,Route,Routes } from 'react-router-dom'
-
+import { ToastProvider } from './components/Toast'
 
 import Login from './components/Login'
 import Register from './components/Register'
 import Home from './components/Home'
+import Courses from './components/Courses'
 
 import Forgetpassword from './components/Forgetpassword'
 import Resetpassword from './components/Resetpassword'
@@ -92,13 +93,14 @@ import Placements from './privatecomponents/Placements'
 
 const App = () => {
   return (
-    <div>
+    <ToastProvider>
       <BrowserRouter>
       
       <Routes>
         <Route path='/' exact element={<Home />} />
         <Route path='/login' exact element={<Login />} />
         <Route path='/languages' exact element={<Languages />} />
+        <Route path='/courses' exact element={<Courses />} />
         <Route path='/register' exact element={<Register />} />
         <Route path='/project' exact element={<Project />} />
         <Route path='/requirements' exact element={<Requirements />} />
@@ -183,7 +185,7 @@ const App = () => {
         <Route path='/contact2' exact element={<Contact2 />} />
       </Routes>
       </BrowserRouter>
-    </div>
+    </ToastProvider>
   )
 }
 

@@ -1,82 +1,160 @@
 import axios from 'axios'
+import { API_URL } from '../config'
 import React, { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
+import vce from './vce.png'
+import './Resetpassword.css'
 
 const Resetpassword = () => {
-    const [code,setCode] = useState("")
-    const [auth,setAuth] = useState(false)
-    const [password,setPassword] = useState("");
-    const [confirmpassword,setConfirmpassword] = useState("")
+    const [code, setCode] = useState("")
+    const [password, setPassword] = useState("")
+    const [confirmpassword, setConfirmpassword] = useState("")
+    const [auth, setAuth] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+    const [success, setSuccess] = useState('')
 
-    const submitHandler = e =>{
-        e.preventDefault();
-        console.log(code)
-        if(password === confirmpassword ){
-            if(code.length===40){
-                if(password.length >= 6){
-                    axios.post(`https://vjitstudentshubserver.cyclic.app/resetpassword/${code}`,{password:password,confirmpassword:confirmpassword}).then(
-                    res => {
-                        alert(res.data)
-                        setAuth(true)
-                    }
-                )
-                }
-                else{
-                    alert("password should minimum 6 characters")
-                }
-            }
-            else{
-                alert("Invalid code, plz enter valid code sent to your mail")
-            }
-            
+    const submitHandler = e => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+        setSuccess('')
+
+        // Validation
+        if (!code || !password || !confirmpassword) {
+            setError("Please fill all fields")
+            setLoading(false)
+            return
         }
-        else{
-            alert("password and confirm password doesnt match")
+
+        if (code.length !== 40) {
+            setError("Invalid code. Please check the code sent to your email")
+            setLoading(false)
+            return
         }
-        
-        
+
+        if (password.length < 6) {
+            setError("Password must be at least 6 characters")
+            setLoading(false)
+            return
+        }
+
+        if (password !== confirmpassword) {
+            setError("Passwords don't match")
+            setLoading(false)
+            return
+        }
+
+        axios.post(`${API_URL}/resetpassword/${code}`, { password, confirmpassword })
+            .then(res => {
+                setLoading(false)
+                setSuccess("Password reset successfully! Redirecting to login...")
+                setTimeout(() => setAuth(true), 2000)
+            })
+            .catch(err => {
+                setLoading(false)
+                setError(err.response?.data || "Error resetting password. Please try again")
+            })
     }
 
-    if(auth){
+    if (auth) {
         return <Navigate to='/login' />
     }
+
     return (
-        <div>
-            
-            <nav className="navbar bg-dark justify-content-left">
-            <h1 style={{"marginLeft":"5px"}}>
-                <Link to='/'>VJIT'ians Hub</Link>
-            </h1> 
-            <div className="justify-content-left" >
-                <h5 >
-                    <Link to="/register" className="btn btn-secondary" style={{margin:"12px"}}>Register</Link>
-                    <Link to="/login" className="btn btn-secondary" >Login</Link>&nbsp;&nbsp;
-                </h5>
+        <div className='reset-wrapper'>
+            {/* Navigation */}
+            <nav className='navbar'>
+                <div className='container navbar-content'>
+                    <div className='logo-brand'>
+                        <img src={vce} alt="Vasavi College Logo" className='college-logo' />
+                        <div className='logo-text'>
+                            <h3 className='college-name'>Vasavi College</h3>
+                            <h2 className='brand-name'>Students Hub</h2>
+                        </div>
+                    </div>
+                    <div className='nav-links'>
+                        <Link to="/register" className='nav-link'>Sign Up</Link>
+                        <Link to="/login" className='btn-primary nav-btn'>Sign In</Link>
+                    </div>
+                </div>
+            </nav>
+
+            {/* Reset Container */}
+            <div className='reset-container'>
+                <div className='reset-box'>
+                    <div className='form-header'>
+                        <h1>Reset Your Password</h1>
+                        <p>Enter the code from your email and create a new password</p>
+                    </div>
+
+                    {success && <div className='success-message'>{success}</div>}
+                    {error && <div className='error-message'>{error}</div>}
+
+                    <form onSubmit={submitHandler} className='reset-form'>
+                        {/* Code Input */}
+                        <div className='form-group'>
+                            <label htmlFor='code'>Verification Code</label>
+                            <input
+                                id='code'
+                                type="text"
+                                placeholder="Enter the 40-character code from your email"
+                                name="code"
+                                value={code}
+                                onChange={e => setCode(e.target.value)}
+                                disabled={loading}
+                                maxLength='50'
+                            />
+                            <small>💡 Tip: Long press on the code in your email to copy it</small>
+                        </div>
+
+                        {/* New Password */}
+                        <div className='form-group'>
+                            <label htmlFor='password'>New Password</label>
+                            <input
+                                id='password'
+                                type="password"
+                                placeholder="At least 6 characters"
+                                name="password"
+                                value={password}
+                                onChange={e => setPassword(e.target.value)}
+                                disabled={loading}
+                            />
+                        </div>
+
+                        {/* Confirm Password */}
+                        <div className='form-group'>
+                            <label htmlFor='confirmpassword'>Confirm Password</label>
+                            <input
+                                id='confirmpassword'
+                                type="password"
+                                placeholder="Re-enter your password"
+                                name="confirmpassword"
+                                value={confirmpassword}
+                                onChange={e => setConfirmpassword(e.target.value)}
+                                disabled={loading}
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className='btn-submit'
+                            disabled={loading}
+                        >
+                            {loading ? 'Resetting...' : 'Reset Password'}
+                        </button>
+                    </form>
+
+                    <div className='form-footer'>
+                        <p>
+                            Already have a new password? <Link to="/login">Sign in</Link>
+                        </p>
+                        <p>
+                            Didn't receive the code? <Link to="/forgetpassword">Resend email</Link>
+                        </p>
+                    </div>
+                </div>
             </div>
-            
-        </nav>
-            
-            <section className="container">
-                <h1 className="large " style={{"color":"orange","marginTop":"100px"}} >Reset password</h1><br />
-                <small><b>Note :</b>Make sure you fill three inputs given below and then press Enter [ or ] click reset button given below</small><br />
-                <small><b>Note :</b>If You got alert as "undefined" then try these forget password after few minutes</small><br /><br />
-
-                <p className="lead"><b><b>Verify your code:</b></b></p>
-                <form onSubmit={submitHandler}>
-                    <input className="form-control-lg m-1 border" style={{width:"40%"}} type="text"    placeholder="Enter code received in your mail"    name="code" value={code}   onChange={ e => setCode(e.target.value) } /><br />
-                    <small><b>Note :</b>Long press on the code shown in your mail gives option of copying it and paste it above</small><br /><br />
-                    <p className="lead"><b><b>Change Password:</b></b></p>
-                    <input className="form-control-lg m-1 border" style={{width:"40%"}} type="text"    placeholder="Enter new password"    name="password" value={password}   onChange={ e => setPassword(e.target.value) } /><br /><br />
-                    <input className="form-control-lg m-1 border" style={{width:"40%"}} type="text"    placeholder="Enter new confirm password"    name="confirmpassword" value={confirmpassword}   onChange={ e => setConfirmpassword(e.target.value) } /><br /><br />
-
-                    <input type="submit" className="btn btn-primary" value="Reset" />
-                </form>
-                <p>
-                    Don't received mail? <Link to="/forgetpassword">Resend mail</Link>
-                </p>
-                <br /><br /><br /><br />
-            </section>
-
         </div>
     )
 }

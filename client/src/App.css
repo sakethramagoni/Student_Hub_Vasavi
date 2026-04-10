@@ -110,6 +110,82 @@ p{
 
 .sizee{
   margin-bottom: 35px;
-  
-  
+}
+
+/* VCE Header Redesign Styles */
+.vce-header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  padding: 10px 20px;
+  /* border-bottom: 5px solid #003366; */
+  font-family: 'Arial', sans-serif;
+}
+
+.vce-logo {
+  flex: 0 0 auto;
+  margin-right: 20px;
+  margin-left: 5%;
+}
+
+.vce-header-text {
+  flex: 1 1 auto;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 20px;
+}
+
+.vce-title {
+  color: #003366; /* Navy Blue */
+  font-size: 2.2rem;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.vce-subtext-1 {
+  color: #990000; /* Maroon */
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 2px 0;
+}
+
+.vce-subtext-2 {
+  color: #006666; /* Teal */
+  font-size: 0.95rem;
+  margin: 2px 0;
+  font-weight: 500;
+}
+
+.vce-subtext-3 {
+  color: #006666; /* Teal */
+  font-size: 0.9rem;
+  margin: 2px 0;
+}
+
+.vce-header-buttons {
+  flex: 0 0 auto;
+  margin-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vce-login-btn {
+  background-color: #333333;
+  color: white;
+  padding: 8px 16px;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.vce-login-btn:hover {
+  background-color: #555555;
+  color: white;
+  text-decoration: none;
 }

@@ -1,0 +1,26 @@
+[
+    {
+        "fullname": "Test Student 1",
+        "collegeId": "1602-23-733-001",
+        "email": "teststudent1@example.com",
+        "branch": "CSE",
+        "mobile": "9876543210",
+        "github": "https://github.com/teststudent1",
+        "linkedin": "https://linkedin.com/in/teststudent1",
+        "skill": "React",
+        "password": "password123",
+        "confirmpassword": "password123"
+    },
+    {
+        "fullname": "Test Student 2",
+        "collegeId": "1602-23-733-002",
+        "email": "teststudent2@example.com",
+        "branch": "IT",
+        "mobile": "9876543211",
+        "github": "-",
+        "linkedin": "-",
+        "skill": "Python",
+        "password": "securePass",
+        "confirmpassword": "securePass"
+    }
+]

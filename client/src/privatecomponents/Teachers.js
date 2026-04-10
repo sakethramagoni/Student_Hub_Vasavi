@@ -1,146 +1,174 @@
 import React, { useEffect, useState } from 'react'
-import Header3 from '../headers/Header3'
-// import Teach from "./Teachers.json"
 import axios from 'axios'
+import Header from '../headers/Header'
+import { API_URL } from '../config'
+import './Modules.css'
 
 const Teachers = () => {
-    const [teachersData,setTeachersData] = useState([])
-    const [presentuser,setpresentuser] = useState("")
-    const [search,setSearch] = useState(null);
+    const [teachersData, setTeachersData] = useState([])
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const [data,setData]=useState({
-        teacherName:'',teacherRole:'',teacherDepartment:'',teacheremail:'',teachermob:'',teacherqualification:'',teachersub:''
-    })
-    const {teacherName,teacherRole,teacherDepartment,teacheremail,teachermob,teacherqualification,teachersub} = data
-    const teacherchangeHandler = e =>{
-        setData({...data,[e.target.name]:e.target.value})
-    }
-
-    const teachersubmithandler = e =>{
-        e.preventDefault();
-        if(teacherName && teacherRole && teacherDepartment && teacheremail && teachermob && teacherqualification && teachersub)
-        {
-           
-            axios.post('https://vjitstudentshubserver.cyclic.app/addTeacher',data,{
-                    headers : {
-                        'x-token' : localStorage.getItem('token')
-                    }
-                }).then(res => {alert(res.data.message); setTeachersData(res.data.update)})
-            
+    useEffect(() => {
+        const fetchTeachers = async () => {
+            try {
+                setLoading(true);
+                const res = await axios.get(`${API_URL}/getAllTeachers`, {
+                    headers: { 'x-token': localStorage.getItem('token') }
+                });
                 
-
-            setData({teacherName:[''],teacherRole:[''],teacherDepartment:[''],teacheremail:[''],teachermob:[''],teacherqualification:[''],teachersub:['']});
-        }
-        else{
-            alert("fill complete details")
-        }
-    }
-
-
-    useEffect(()=>{
-
+                if (search.trim()) {
+                    const filtered = res.data.filter(profile =>
+                        profile.teacherName.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.teacherDepartment.toUpperCase().includes(search.toUpperCase()) ||
+                        profile.teacherRole.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.teachersub.toLowerCase().includes(search.toLowerCase())
+                    );
+                    setTeachersData(filtered);
+                } else {
+                    setTeachersData(res.data);
+                }
+                setLoading(false);
+            } catch (err) {
+                setError("Failed to load teachers");
+                setLoading(false);
+            }
+        };
         
-        axios.get('https://vjitstudentshubserver.cyclic.app/getpresentuser',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
-            }
-        }).then(res => setpresentuser(res.data))
+        fetchTeachers();
+    }, [search])
 
-        axios.get('https://vjitstudentshubserver.cyclic.app/getAllTeachers',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
-            }
-        }).then(res => 
-            !search ? setTeachersData(res.data) : setTeachersData(res.data.filter(profile => profile.teacherName.toLowerCase().includes(search.toLowerCase())  | profile.teacherDepartment.includes(search.toUpperCase()) | profile.teacherRole.toLowerCase().includes(search.toLowerCase()) |  profile.teachersub.toLowerCase().includes(search.toLowerCase()) )))
-            
-    },[search])
     return (
         <div>
-            <Header3 />  
+            <Header />
+            <div className="module-wrapper">
+                <div className="module-section">
+                    {/* Module Header */}
+                    <div className="module-header">
+                        <div>
+                            <h1>👨‍🏫 Teacher's Hub</h1>
+                            <p>Connect with faculty and academic staff</p>
+                        </div>
+                    </div>
 
+                    {/* Search */}
+                    <div style={{ marginBottom: '2rem' }}>
+                        <input
+                            type="text"
+                            placeholder="Search by name, department, role, or subject..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="search-input"
+                            style={{
+                                width: '100%',
+                                padding: '1rem',
+                                border: '2px solid var(--border)',
+                                borderRadius: '10px',
+                                fontSize: '1rem'
+                            }}
+                        />
+                    </div>
 
-             
-            <section className="container">
-                <h1 className="large " style={{"color":"orange","marginTop":"20px"}}>Teacher's Hub</h1>
-                
+                    {error && <div className="error-message">⚠️ {error}</div>}
 
-            <nav className="navbar navbar-light">
-                <div className="container-fluid">
-                    <h3 className="navbar-brand">Browse and connect with Teachers <span style={{color:"blue"}}> 🤝 </span></h3>
+                    {/* Teachers Grid */}
+                    {loading ? (
+                        <div style={{ textAlign: 'center', padding: '2rem' }}>
+                            <div className="loading-spinner" />
+                            <p>Loading teachers...</p>
+                        </div>
+                    ) : teachersData.length > 0 ? (
+                        <div className="items-grid">
+                            {teachersData.map((teacher, idx) => (
+                                <div key={idx} className="item-card">
+                                    <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                                        <img
+                                            src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
+                                            alt={teacher.teacherName}
+                                            style={{
+                                                width: '80px',
+                                                height: '80px',
+                                                borderRadius: '50%',
+                                                border: '3px solid var(--primary)',
+                                                objectFit: 'cover'
+                                            }}
+                                        />
+                                    </div>
 
-                    <form className="d-flex" >
-                        <input className="form-control me-2" type="text" onChange={(e) => setSearch(e.target.value)} placeholder="name / branch" aria-label="Search" />
-                        {/* <input className="btn btn-outline-success" type="submit" value="search" /> */}
-                    </form>
-                    
-                </div>
-            </nav>
+                                    <h3 style={{ marginBottom: '0.5rem' }}>
+                                        {teacher.teacherName}
+                                    </h3>
 
+                                    <div style={{ marginBottom: '1rem', fontSize: '0.9rem', color: 'var(--gray)' }}>
+                                        <p style={{ margin: '0.25rem 0', fontWeight: '600', color: 'var(--primary)' }}>
+                                            🏢 {teacher.teacherDepartment}
+                                        </p>
+                                        <p style={{ margin: '0.25rem 0' }}>💼 {teacher.teacherRole}</p>
+                                        <p style={{ margin: '0.25rem 0' }}>🎓 {teacher.teacherqualification}</p>
+                                    </div>
 
-                <div className="profiles ">
-                <div className = "row" >
-                    {teachersData.length>=1 ? 
-                    teachersData.map((profile,index) => 
-                        <div className='col-md-4' key={index}>
-                        <div className="profile bg-light card " style={{"margin":"10px","width": "20rem",boxShadow: "10px 10px 5px lightblue"}}>
-                        <center>
-                            <img 
-                                className="round-img"
-                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
-                                height="100" width="150"
-                                alt="userPhoto"
-                            />
-                            <div>
-                                <h2 style={{"color":"green"}}>{profile.teacherName}</h2>
-                                <h3>{profile.teacherDepartment}</h3>
-                                <h4>{profile.teacherRole}</h4>
-                                <p><b>{profile.teacherqualification}</b></p>
-                                <p>{profile.teachermob}</p>
-                                <p>{profile.teacheremail}</p>
-                                
-                               
-                            </div>
-
-                            <ul>
-                                {profile.teachersub.split(",").map((skill,index) => <li key={index} className="text-primary" style={{listStyleType:"none",marginLeft:"-30px"}}>{skill}</li>
+                                    {teacher.teachersub && (
+                                        <div style={{
+                                            backgroundColor: 'var(--lighter)',
+                                            padding: '0.75rem',
+                                            borderRadius: '8px',
+                                            marginBottom: '1rem'
+                                        }}>
+                                            <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: '600', color: 'var(--dark)' }}>
+                                                📚 Teaching:
+                                            </p>
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                                {teacher.teachersub.split(",").slice(0, 3).map((subject, i) => (
+                                                    <span key={i} className="badge" style={{
+                                                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                                        color: 'var(--primary)',
+                                                        fontSize: '0.75rem',
+                                                        padding: '0.25rem 0.75rem',
+                                                        borderRadius: '12px'
+                                                    }}>
+                                                        {subject.trim()}
+                                                    </span>
+                                                ))}
+                                                {teacher.teachersub.split(",").length > 3 && (
+                                                    <span className="badge" style={{
+                                                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                                        color: 'var(--primary)',
+                                                        fontSize: '0.75rem',
+                                                        padding: '0.25rem 0.75rem',
+                                                        borderRadius: '12px',
+                                                        fontWeight: '600'
+                                                    }}>
+                                                        +{teacher.teachersub.split(",").length - 3}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </div>
                                     )}
-                                
-                            </ul>
-                        </center>
+
+                                    <div style={{ fontSize: '0.85rem', marginBottom: '1rem', lineHeight: '1.6' }}>
+                                        <p style={{ margin: '0.25rem 0' }}>📧 {teacher.teacheremail}</p>
+                                        <p style={{ margin: '0.25rem 0' }}>📱 {teacher.teachermob}</p>
+                                    </div>
+
+                                    <a
+                                        href={`mailto:${teacher.teacheremail}`}
+                                        className="action-button"
+                                        style={{ display: 'block', textAlign: 'center' }}
+                                    >
+                                        Send Email
+                                    </a>
+                                </div>
+                            ))}
                         </div>
+                    ) : (
+                        <div className="empty-state">
+                            <p>📭 No teachers found</p>
+                            {search && <p style={{ fontSize: '0.9rem' }}>Try adjusting your search criteria</p>}
                         </div>
-                        )
-                    : <h4>Loading...</h4>}
+                    )}
                 </div>
-                </div>
-
-
-                {presentuser === "19911A1234" ?
-                <div>
-                    <center>
-                        <h1>Add New Teacher </h1>
-                        <form onSubmit={teachersubmithandler}>
-                            <input type="text" className="form-control-lg m-1 border" value={teacherName} name="teacherName" placeholder="teacher Name" onChange={teacherchangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={teacherRole} name="teacherRole" placeholder="teacher Role" onChange={teacherchangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={teacherDepartment} name="teacherDepartment" placeholder="teacher Department" onChange={teacherchangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={teacheremail} name="teacheremail" placeholder="teacher Email" onChange={teacherchangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={teachermob} name="teachermob" placeholder="teacher mob" onChange={teacherchangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={teacherqualification} name="teacherqualification" placeholder="teacher qualification" onChange={teacherchangeHandler} /><br />
-                            <input type="text" className="form-control-lg m-1 border" value={teachersub} name="teachersub" placeholder="teacher Teaching Subjects" onChange={teacherchangeHandler} /><br />
-                            <input type="submit" className="btn btn-primary" value="submit" /><br /><br />
-                        </form>
-                    </center>
-                </div>
-                    :
-                null}
-                
-
-                <br /><br /><br /><br /><br /><br /><br />
-            </section>
-
-            
-
-
+            </div>
         </div>
     )
 }

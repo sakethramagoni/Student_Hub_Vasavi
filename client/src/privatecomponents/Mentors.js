@@ -1,129 +1,127 @@
-import React,{useEffect, useState} from 'react'
-import "../App.css"
+import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import Header from '../headers/Header'
+import { API_URL } from '../config'
+import './Modules.css'
 
 const Mentors = () => {
-  
-  const [allmentors,setAllmentors] = useState([])
 
-  const [presentuser,setpresentuser] = useState("")
+  const [allmentors, setAllmentors] = useState([])
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-   const [data,setData] = useState({
-       mentorname : '',
-       clgId:"",
-       dept:"",
-       mobile:"",
-       email:"",
-       domains:"",
-       expert:""
-   })
-
-   const {mentorname,clgId,dept,mobile,email,domains,expert} = data
-
-   const mentorchangehandler = e =>{
-    setData({...data,[e.target.name]:e.target.value})
-}
-
-   const mentorsubmithandler = e =>{ 
-        e.preventDefault();
-        if(mentorname && clgId && dept && mobile && email && domains &&expert)
-        {
-            
-            axios.post('https://vjitstudentshubserver.cyclic.app/addmentor',data,{headers : {'x-token' : localStorage.getItem('token')}}).then(
-                res => {alert(res.data.message); setAllmentors(res.data.update) }
-            )
-
-            setData({mentorname:[''],clgId:[''],dept:[''],mobile:[''],email:[''],domains:[''],expert:['']});
-        }
-        else{
-            alert("fill complete details")
-        }
-    }
-
-  useEffect(()=>{
-    axios.get('https://vjitstudentshubserver.cyclic.app/getmentors',{headers : {'x-token' : localStorage.getItem('token')}}).then(
-      res => setAllmentors(res.data)
-    )
-
-    axios.get('https://vjitstudentshubserver.cyclic.app/getpresentuser',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
-            }
-        }).then(res => setpresentuser(res.data))
-
-  },[])
-
-  return ( 
+  useEffect(() => {
+    const fetchMentors = async () => {
+      try {
+        setLoading(true);
+        const res = await axios.get(`${API_URL}/getmentors`, { 
+          headers: { 'x-token': localStorage.getItem('token') } 
+        });
+        setAllmentors(res.data);
+        setLoading(false);
+      } catch (err) {
+        setError("Failed to load mentors");
+        setLoading(false);
+      }
+    };
     
-    <div >
-      
+    fetchMentors();
+  }, [])
+
+  return (
+    <div>
       <Header />
-            
-      <center>
-        <h2 style={{alignItems:"center"}}><b>-: Students Mentors :-</b></h2></center><br /><br />
-      <center>
-         
-      {allmentors.length>=1 ?
-      <div className = "row" >
-          {allmentors.map((item,index) =>{ 
-              return(
-                
-                  <div className = "col-md-4 sizee col movement" key={index} >
-                  <div className="card" style={{"width": "18rem"}} >
-                      <center>
-                  <img 
-                                className="round-img"
-                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
-                                height="100" width="150"
-                                alt="userPhoto"
-                            />
-                  <div className="card-body">
-                      <h5 className="card-title" style={{color:"orange"}}><b>{item.mentorname}</b></h5>
-                      <p>{item.clgId}</p>
-                      <p>{item.dept}</p>
-                      <p>{item.mobile}</p>
-                      <p>{item.email}</p>
-                      <p><b>Domains: </b>{item.domains}</p>
-                      <p><b>Expert: </b>{item.expert}</p>
-
-                  </div>
-                  </center>
-                  </div>
-                  </div>
-
-              )})}
-      </div> 
-      :
-      <h4>Loading...</h4>
-              }
-      <br />
-
-      { presentuser === "19911A1234" ? 
-        <div>
-        <h2 style={{color:"#1C5D99"}}><b>Add Mentor:- </b></h2>
-            <div className="card bg-light" style={{width:"18rem"}}>
-            <form onSubmit={mentorsubmithandler}>
-                
-                <input className="form-control-lg m-1 border" type="text" placeholder="Mentor name" name="mentorname" value={mentorname} onChange={mentorchangehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="college ID" name="clgId" value={clgId} onChange={mentorchangehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Department" name="dept" value={dept} onChange={mentorchangehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="mobile" name="mobile" value={mobile} onChange={mentorchangehandler} /><br />
-                <input className="form-control-lg m-1 border" type="email" placeholder="email" name="email" value={email} onChange={mentorchangehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Domains" name="domains" value={domains} onChange={mentorchangehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Expert" name="expert" value={expert} onChange={mentorchangehandler} /><br /><br />
-
-                <input type="submit" className='btn btn-primary' value="submit" /><br /><br />
-            </form>
+      <div className="module-wrapper">
+        <div className="module-section">
+          {/* Module Header */}
+          <div className="module-header">
+            <div>
+              <h1>👨‍🏫 Student Mentors</h1>
+              <p>Get guidance from experienced mentors in your field</p>
             </div>
+          </div>
+
+          {error && <div className="error-message">⚠️ {error}</div>}
+
+          {/* Mentors Grid */}
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '2rem' }}>
+              <div className="loading-spinner" />
+              <p>Loading mentors...</p>
+            </div>
+          ) : allmentors.length > 0 ? (
+            <div className="items-grid">
+              {allmentors.map((mentor, idx) => (
+                <div key={idx} className="item-card">
+                  <div style={{ textAlign: 'center', marginBottom: '1rem' }}>
+                    <img
+                      src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
+                      alt={mentor.mentorname}
+                      style={{
+                        width: '80px',
+                        height: '80px',
+                        borderRadius: '50%',
+                        border: '3px solid var(--primary)',
+                        objectFit: 'cover',
+                        marginBottom: '1rem'
+                      }}
+                    />
+                  </div>
+
+                  <h3 style={{ marginBottom: '0.5rem', color: 'var(--dark)' }}>
+                    {mentor.mentorname}
+                  </h3>
+
+                  <div style={{ marginBottom: '1rem', fontSize: '0.9rem', color: 'var(--gray)' }}>
+                    <p style={{ margin: '0.25rem 0' }}>📧 {mentor.clgId}</p>
+                    <p style={{ margin: '0.25rem 0' }}>🏢 {mentor.dept}</p>
+                  </div>
+
+                  <div style={{
+                    backgroundColor: 'var(--lighter)',
+                    padding: '0.75rem',
+                    borderRadius: '8px',
+                    marginBottom: '1rem',
+                    fontSize: '0.85rem'
+                  }}>
+                    <p style={{ margin: '0.25rem 0', fontWeight: '600' }}>🎓 Domains:</p>
+                    <p style={{ margin: '0.25rem 0', color: 'var(--primary)' }}>{mentor.domains}</p>
+                  </div>
+
+                  <div style={{
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    padding: '0.75rem',
+                    borderRadius: '8px',
+                    marginBottom: '1rem',
+                    fontSize: '0.85rem',
+                    border: '1px solid rgba(16, 185, 129, 0.2)'
+                  }}>
+                    <p style={{ margin: '0.25rem 0', fontWeight: '600', color: 'var(--success)' }}>⭐ Expertise:</p>
+                    <p style={{ margin: '0.25rem 0' }}>{mentor.expert}</p>
+                  </div>
+
+                  <div style={{ fontSize: '0.85rem', marginBottom: '1rem' }}>
+                    <p style={{ margin: '0.25rem 0' }}>📱 {mentor.mobile}</p>
+                    <p style={{ margin: '0.25rem 0' }}>📧 {mentor.email}</p>
+                  </div>
+
+                  <a
+                    href={`mailto:${mentor.email}`}
+                    className="action-button"
+                    style={{ display: 'block', textAlign: 'center' }}
+                  >
+                    Contact Mentor
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p>📭 No mentors available</p>
+            </div>
+          )}
         </div>
-        :
-        null}
-
-      </center>
-
-     <br /><br /><br /><br /><br /><br />
-
+      </div>
     </div>
   )
 }

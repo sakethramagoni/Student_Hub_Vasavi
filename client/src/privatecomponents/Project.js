@@ -1,168 +1,225 @@
 import React, { useEffect, useState } from 'react'
-import Header from '../headers/Header'
-// import Projects from "./Projects.json"
-import {Link} from "react-router-dom"
+import { Link } from "react-router-dom"
 import axios from 'axios'
+import Header from '../headers/Header'
+import { API_URL } from '../config'
+import './Modules.css'
 
 const Project = () => {
-    const [search,setSearch] = useState(null);
+    const [search, setSearch] = useState("");
+    const [studentprojects, setStudentprojects] = useState([])
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const [studentprojects,setStudentprojects] = useState([])
-
-    const [presentuser,setpresentuser] = useState("")
-
-    const [studentproject,setStudentproject] = useState({
-        name:"",
-        clgid:"",
-        category: "",
-        projecttitle:"",
-        projectdescription:"",
-        github:"",
-        video:"",
-        website:""
-    })
-    const {name,clgid,category,projecttitle,projectdescription,github,video,website} = studentproject
-    const projectchangeHandler = e =>{
-        setStudentproject({...studentproject,[e.target.name]:e.target.value})
-    }
-
-
-    const projectsubmithandler = e =>{ 
-        e.preventDefault();
-        if(name && clgid && projecttitle && projectdescription)
-        {
-            if(github===""){
-                studentproject.github = "-"
+    useEffect(() => {
+        const fetchProjects = async () => {
+            try {
+                setLoading(true);
+                const res = await axios.get(`${API_URL}/getstudentproject`, {
+                    headers: { 'x-token': localStorage.getItem('token') }
+                });
+                
+                if (search.trim()) {
+                    const filtered = res.data.filter(profile =>
+                        profile.clgid.toUpperCase().includes(search.toUpperCase()) ||
+                        profile.projecttitle.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.category.toLowerCase().includes(search.toLowerCase()) ||
+                        profile.name.toLowerCase().includes(search.toLowerCase())
+                    );
+                    setStudentprojects(filtered);
+                } else {
+                    setStudentprojects(res.data);
+                }
+                setLoading(false);
+            } catch (err) {
+                setError("Failed to load projects");
+                setLoading(false);
             }
-            if(video===""){
-                studentproject.video = "-"
-            }
-            if(website===""){
-                studentproject.website = "-"
-            }
-
-            axios.post('https://vjitstudentshubserver.cyclic.app/addstudentproject',studentproject,{
-                    headers : {
-                        'x-token' : localStorage.getItem('token')
-                    }
-                }).then(res => {alert(res.data.message); setStudentprojects(res.data.update)})
-
-            setStudentproject({name:[''],clgid:[''],projecttitle:[''],category:[''],projectdescription:[''],github:[''],video:[''],website:['']});
-        }
-        else{
-            alert("fill complete details")
-        }
-    }
-
-    useEffect(()=>{
-
-        axios.get('https://vjitstudentshubserver.cyclic.app/getstudentproject',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
-            }
-        }).then(res => 
-            !search ? setStudentprojects(res.data) : setStudentprojects(res.data.filter(profile => profile.clgid.includes(search.toUpperCase()) | profile.projecttitle.toLowerCase().includes(search.toLowerCase()) | profile.category.toLowerCase().includes(search.toLowerCase()) | profile.name.toLowerCase().includes(search.toLowerCase()))))
-
-        axios.get('https://vjitstudentshubserver.cyclic.app/getpresentuser',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
-            }
-        }).then(res => setpresentuser(res.data))
-
-    },[search])
-
-    
+        };
+        
+        fetchProjects();
+    }, [search])
 
     return (
         <div>
             <Header />
-            <section className="container" >
-                <h1 className="large " style={{"color":"orange","marginTop":"20px"}}>Students Projects</h1>
-                
-            <nav className="navbar navbar-light">
-                <div className="container-fluid">
-                    <h3 className="navbar-brand">Innovations from VJIT <span style={{color:"blue"}}> 🔧 </span></h3>
-
-                    <form className="d-flex"  >
-                        <input className="form-control me-2" type="text" onChange={(e) => setSearch(e.target.value)} placeholder="clgId / Project / SName" aria-label="Search" />
-                        {/* <input className="btn btn-outline-success" type="submit" value="search" /> */}
-                    </form>
-                    
-                </div>
-            </nav>
-
-                <div className="profiles " >
-
-                    {studentprojects.length>=1 ? 
-                    studentprojects.map((profile,index) => 
-                        <div className="profile bg-light card " style={{"margin":"15px",padding:"20px",boxShadow: "10px 10px 5px lightblue"}} key={index}>
-                        <center>
-                            <img 
-                                className="round-img"
-                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
-                                height="250" width="400"
-                                alt="userPhoto"
-                            />
-                            <div>
-                                <h2 style={{"color":"green"}}>{profile.name}</h2>
-                                <h4>{profile.clgid}</h4>
-                                {profile.date ? <div><p><b>Date:</b>{profile.date.slice(0,10)}</p></div>: null}
-                                <p><b>category : </b>{profile.category}</p>
-                                <h4><b>Project {index+1} : </b>{profile.projecttitle}</h4>
-                                <p><b>Description : </b>{profile.projectdescription}</p>
-                                {profile.github!=="-" ? <div><b>github : </b><a href={profile.github} rel="noreferrer" target="_blank">{profile.github}</a><br /></div> : null}
-                                {profile.video!=='-' ? <div><b>video : </b><a href={profile.video} rel="noreferrer" target="_blank">{profile.video}</a><br /></div> : null}
-                                {profile.website!=='-' ? <div><b>website : </b><a href={profile.website} rel="noreferrer" target="_blank">{profile.website}</a><br /></div> : null}
-                                
-                            </div>
-                            
-                        </center>
+            <div className="module-wrapper">
+                <div className="module-section">
+                    {/* Module Header */}
+                    <div className="module-header">
+                        <div>
+                            <h1>🔧 Student Projects</h1>
+                            <p>Discover innovative projects from our students</p>
                         </div>
-                        )
-                    : <p>Loading...</p>}
-                    
+                    </div>
+
+                    {/* Search */}
+                    <div style={{ marginBottom: '2rem' }}>
+                        <input
+                            type="text"
+                            placeholder="Search by name, college ID, project title, or category..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="search-input"
+                            style={{
+                                width: '100%',
+                                padding: '1rem',
+                                border: '2px solid var(--border)',
+                                borderRadius: '10px',
+                                fontSize: '1rem'
+                            }}
+                        />
+                    </div>
+
+                    {error && <div className="error-message">⚠️ {error}</div>}
+
+                    {/* Projects Grid */}
+                    {loading ? (
+                        <div style={{ textAlign: 'center', padding: '2rem' }}>
+                            <div className="loading-spinner" />
+                            <p>Loading projects...</p>
+                        </div>
+                    ) : studentprojects.length > 0 ? (
+                        <div className="items-grid">
+                            {studentprojects.map((project, idx) => (
+                                <div key={idx} className="item-card">
+                                    <div style={{ marginBottom: '1rem' }}>
+                                        <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem', minHeight: '2.5rem' }}>
+                                            {project.projecttitle}
+                                        </h3>
+                                        <p style={{ color: 'var(--secondary)', fontWeight: '600', margin: '0.25rem 0' }}>
+                                            👤 {project.name}
+                                        </p>
+                                        <p style={{ color: 'var(--gray)', fontSize: '0.9rem', margin: '0.25rem 0' }}>
+                                            📧 {project.clgid}
+                                        </p>
+                                    </div>
+
+                                    <div style={{
+                                        backgroundColor: 'var(--lighter)',
+                                        padding: '0.75rem',
+                                        borderRadius: '8px',
+                                        marginBottom: '1rem'
+                                    }}>
+                                        <span className="badge" style={{
+                                            backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                                            color: 'var(--primary)',
+                                            padding: '0.35rem 0.75rem',
+                                            borderRadius: '15px',
+                                            fontSize: '0.8rem',
+                                            fontWeight: '600'
+                                        }}>
+                                            📁 {project.category}
+                                        </span>
+                                    </div>
+
+                                    <div style={{
+                                        fontSize: '0.85rem',
+                                        color: 'var(--dark)',
+                                        marginBottom: '1rem',
+                                        lineHeight: '1.5',
+                                        maxHeight: '80px',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis'
+                                    }}>
+                                        <p style={{ margin: 0 }}>📝 {project.projectdescription.substring(0, 120)}...</p>
+                                    </div>
+
+                                    {project.date && (
+                                        <p style={{ fontSize: '0.8rem', color: 'var(--gray)', margin: '0.5rem 0' }}>
+                                            📅 {project.date.slice(0, 10)}
+                                        </p>
+                                    )}
+
+                                    <div style={{
+                                        display: 'flex',
+                                        gap: '0.5rem',
+                                        marginBottom: '1rem',
+                                        flexWrap: 'wrap'
+                                    }}>
+                                        {project.github && project.github !== "-" && (
+                                            <a
+                                                href={project.github}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="badge"
+                                                style={{
+                                                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                                    color: 'var(--primary)',
+                                                    padding: '0.35rem 0.75rem',
+                                                    borderRadius: '8px',
+                                                    fontSize: '0.75rem',
+                                                    textDecoration: 'none',
+                                                    fontWeight: '600'
+                                                }}
+                                            >
+                                                💻 GitHub
+                                            </a>
+                                        )}
+                                        {project.video && project.video !== "-" && (
+                                            <a
+                                                href={project.video}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="badge"
+                                                style={{
+                                                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                                    color: 'var(--danger)',
+                                                    padding: '0.35rem 0.75rem',
+                                                    borderRadius: '8px',
+                                                    fontSize: '0.75rem',
+                                                    textDecoration: 'none',
+                                                    fontWeight: '600'
+                                                }}
+                                            >
+                                                🎥 Video
+                                            </a>
+                                        )}
+                                        {project.website && project.website !== "-" && (
+                                            <a
+                                                href={project.website}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="badge"
+                                                style={{
+                                                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                                    color: 'var(--success)',
+                                                    padding: '0.35rem 0.75rem',
+                                                    borderRadius: '8px',
+                                                    fontSize: '0.75rem',
+                                                    textDecoration: 'none',
+                                                    fontWeight: '600'
+                                                }}
+                                            >
+                                                🌐 Website
+                                            </a>
+                                        )}
+                                    </div>
+
+                                    <div style={{
+                                        padding: '0.75rem',
+                                        backgroundColor: 'rgba(79, 70, 229, 0.05)',
+                                        borderLeft: '3px solid var(--primary)',
+                                        borderRadius: '4px',
+                                        fontSize: '0.8rem',
+                                        color: 'var(--gray)'
+                                    }}>
+                                        ℹ️ <Link to="/contact" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: '600' }}>Contact Support</Link> to showcase your projects
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="empty-state">
+                            <p>📭 No projects found</p>
+                            {search && <p style={{ fontSize: '0.9rem' }}>Try adjusting your search criteria</p>}
+                            <p style={{ fontSize: '0.85rem', marginTop: '1rem', color: 'var(--gray)' }}>
+                                📢 <Link to="/contact" style={{ color: 'var(--primary)' }}>Contact our support team</Link> to post your project
+                            </p>
+                        </div>
+                    )}
                 </div>
-
-
-            </section>
-            <br /><br />
-            <center><h4><b>Note : </b><span>Contact </span>
-            <Link to="/contact" >
-                 Support Team 
-            </Link>
-               <span> to post your projects</span></h4></center>
-            <br /><br />
-
-            {/* <br /><br />
-            <center><p><b>Note : </b>Contact 
-            <a href="/contact">
-                Support Team
-            </a>
-              to post your projects</p></center>
-            <br /><br /> */}
-
-
-            {presentuser === "19911A1234" ?
-                <div>
-                    <center>
-                        <h1>Add New student Project </h1>
-                    <form onSubmit={projectsubmithandler}>
-                        <input type="text" className="form-control-lg m-1 border" value={name} name="name" placeholder="name" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={clgid} name="clgid" placeholder="clgId" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={category} name="category" placeholder="category" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={projecttitle} name="projecttitle" placeholder="project Title" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={projectdescription} name="projectdescription" placeholder="project Description" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={github} name="github" placeholder="github" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={video} name="video" placeholder="video" onChange={projectchangeHandler} /><br />
-                        <input type="text" className="form-control-lg m-1 border" value={website} name="website" placeholder="website" onChange={projectchangeHandler} /><br />
-                        <input type="submit" className="btn btn-primary" value="submit" /><br /><br />
-                    </form>
-                    </center>
-                </div>
-                    :  
-                null}
-
-<br /><br /><br /><br /><br />
+            </div>
         </div>
     )
 }

@@ -1,165 +1,141 @@
 
-import React,{useEffect, useState} from 'react'
-import "../App.css"
+import React, { useEffect, useState } from 'react'
 import axios from 'axios'
-import Header3 from '../headers/Header3'
+import Header from '../headers/Header'
+import { API_URL } from '../config'
+import './Modules.css'
 
 const Internship = () => {
-  
-  const [allinternships,setAllinternships] = useState([])
-  const [search,setSearch] = useState(null);
 
-  const [presentuser,setpresentuser] = useState("")
+    const [allinternships, setAllinternships] = useState([])
+    const [search, setSearch] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-   const [data,setData] = useState({
-    compName:'',
-    compWebsite:'',
-    description:'',
-    requirements:'',
-    mobile:'',
-    email:'',
-    expDate:'',
-    stipend:'',
-    applyPage:'',
-    role:''
-   })
-
-   const {compName,compWebsite,description,requirements,mobile,email,expDate,stipend,applyPage,role} = data
-
-   const changehandler = e =>{
-    setData({...data,[e.target.name]:e.target.value})
-}
-
-   const internshipsubmithandler = e =>{ 
-        e.preventDefault();
-        if(compName && compWebsite && description && requirements && mobile && email && expDate && stipend && applyPage && role)
-        {
-            
-            axios.post('https://vjitstudentshubserver.cyclic.app/addinternship',data,{headers : {'x-token' : localStorage.getItem('token')}}).then(
-                res =>{ alert(res.data.message); setAllinternships(res.data.update)}
-            )
-
-            setData({compName:[''],compWebsite:[''],description:[''],requirements:[''],email:[''],mobile:[''],expDate:[''],stipend:[''],applyPage:[''],role:['']});
-        }
-        else{
-            alert("fill complete details")
-        }
-    }
-
-  useEffect(()=>{
-    axios.get('https://vjitstudentshubserver.cyclic.app/getinternship',{headers : {'x-token' : localStorage.getItem('token')}}).then(
-      res => 
-      !search ? setAllinternships(res.data) : setAllinternships(res.data.filter(profile => profile.compName.toLowerCase().includes(search.toLowerCase())  | profile.role.toLowerCase().includes(search.toLowerCase()) | profile.requirements.toLowerCase().includes(search.toLowerCase())  )))
-      
-    
-
-    axios.get('https://vjitstudentshubserver.cyclic.app/getpresentuser',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
+    useEffect(() => {
+        const fetchInternships = async () => {
+            try {
+                setLoading(true);
+                const res = await axios.get(`${API_URL}/getinternship`, { 
+                    headers: { 'x-token': localStorage.getItem('token') } 
+                });
+                
+                if (search.trim()) {
+                    const filtered = res.data.filter(item =>
+                        item.compName.toLowerCase().includes(search.toLowerCase()) ||
+                        item.role.toLowerCase().includes(search.toLowerCase()) ||
+                        item.requirements.toLowerCase().includes(search.toLowerCase())
+                    );
+                    setAllinternships(filtered);
+                } else {
+                    setAllinternships(res.data);
+                }
+                setLoading(false);
+            } catch (err) {
+                setError("Failed to load internships");
+                setLoading(false);
             }
-        }).then(res => 
-          setpresentuser(res.data))
+        };
+        
+        fetchInternships();
+    }, [search])
 
-  },[search])
-
-  return ( 
-    
-    <div >
-      
-      <Header3 />
-            
-      
-      
-
-      <section className="container">
-                <h1 className="large " style={{"color":"orange","marginTop":"20px"}}>Internships</h1>
-                
-
-            <nav className="navbar navbar-light">
-                <div className="container-fluid">
-                    <h3 className="navbar-brand">Browse and connect with Companies <span style={{color:"blue"}}> 🤝 </span></h3>
-
-                    <form className="d-flex" >
-                        <input className="form-control me-2" type="text" onChange={(e) => setSearch(e.target.value)} placeholder="role / skill / compName" aria-label="Search" />
-                        {/* <input className="btn btn-outline-success" type="submit" value="search" /> */}
-                    </form>
-                    
-                </div>
-            </nav>
-
-      </section><br />
-      <center>
-         
-      {allinternships.length>=1 ?
-      <div className = "row" >
-          {allinternships.map((item,index) =>{ 
-              return(
-                
-                  <div className = "col-md-4 sizee col movement" key={index} >
-                  <div className="card" style={{"width": "18rem"}} >
-                      <center>
-                  <img 
-                                className="round-img"
-                                src="https://cdn.pixabay.com/photo/2016/03/23/22/26/user-1275780_960_720.png"
-                                height="100" width="150"
-                                alt="userPhoto"
-                            />
-                  <div className="card-body">
-                      <h5 className="card-title" style={{color:"orange"}}><b>{item.compName}</b></h5>
-                      
-                      {/* <p><b>Company Name : </b>{item.compName}</p> */}
-                      <p><b>Website : </b><a href={item.compWebsite} rel="noreferrer" target="_blank">{item.compWebsite}</a></p>
-                      <p><b>Description : </b>{item.description}</p>
-                      <p><b>Role : </b>{item.role}</p>
-                      <p><b>Requirements : </b>{item.requirements}</p>
-                      <p><b>Stipend : </b>{item.stipend}</p>
-                      <p><b>ExpDate : </b>{item.expDate}</p>
-                      <p><b>Mobile : </b>{item.mobile}</p>
-                      <p><b>Email : </b>{item.email}</p>
-                      <p><b>Apply : </b><a href={item.applyPage} rel="noreferrer" target="_blank">{item.applyPage}</a></p>
-
-                  </div>
-                  </center>
-                  </div>
-                  </div>
-
-              )})}
-      </div> 
-      :
-      <h4>Loading...</h4>
-              }
-      <br />
-
-      { presentuser === "19911A1234" ? 
+    return (
         <div>
-        <h2 style={{color:"#1C5D99"}}><b>Add Internship:- </b></h2>
-            <div className="card bg-light" style={{width:"18rem"}}>
-            <form onSubmit={internshipsubmithandler}>
-                
-                <input className="form-control-lg m-1 border" type="text" placeholder="Company name" name="compName" value={compName} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Company Website" name="compWebsite" value={compWebsite} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Description" name="description" value={description} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Role" name="role" value={role} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Requirements" name="requirements" value={requirements} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="stipend" name="stipend" value={stipend} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="expire Date" name="expDate" value={expDate} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="mobile" name="mobile" value={mobile} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="email" placeholder="email" name="email" value={email} onChange={changehandler} /><br />
-                <input className="form-control-lg m-1 border" type="text" placeholder="Apply Link" name="applyPage" value={applyPage} onChange={changehandler} /><br />
+            <Header />
+            <div className="module-wrapper">
+                <div className="module-section">
+                    {/* Module Header */}
+                    <div className="module-header">
+                        <div>
+                            <h1>💼 Internship Opportunities</h1>
+                            <p>Explore internship programs from leading companies</p>
+                        </div>
+                    </div>
 
-                <input type="submit" className='btn btn-primary' value="submit" /><br /><br />
-            </form>
+                    {/* Search */}
+                    <div style={{ marginBottom: '2rem' }}>
+                        <input
+                            type="text"
+                            placeholder="Search by company, role, or skills..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="search-input"
+                            style={{
+                                width: '100%',
+                                padding: '1rem',
+                                border: '2px solid var(--border)',
+                                borderRadius: '10px',
+                                fontSize: '1rem'
+                            }}
+                        />
+                    </div>
+
+                    {error && <div className="error-message">⚠️ {error}</div>}
+
+                    {/* Listings */}
+                    {loading ? (
+                        <div style={{ textAlign: 'center', padding: '2rem' }}>
+                            <div className="loading-spinner" />
+                            <p>Loading internships...</p>
+                        </div>
+                    ) : allinternships.length > 0 ? (
+                        <div className="items-grid">
+                            {allinternships.map((item, idx) => (
+                                <div key={idx} className="item-card">
+                                    <div style={{ marginBottom: '1rem' }}>
+                                        <h3 style={{ color: 'var(--primary)', marginBottom: '0.5rem' }}>
+                                            {item.compName}
+                                        </h3>
+                                        <p style={{ color: 'var(--secondary)', fontWeight: '600', margin: 0 }}>
+                                            💼 {item.role}
+                                        </p>
+                                    </div>
+
+                                    <div style={{ marginBottom: '1rem', fontSize: '0.9rem', color: 'var(--gray)' }}>
+                                        <p style={{ margin: '0.5rem 0' }}><b>📝 About:</b> {item.description}</p>
+                                        <p style={{ margin: '0.5rem 0' }}><b>📌 Requirements:</b> {item.requirements}</p>
+                                    </div>
+
+                                    <div style={{
+                                        backgroundColor: 'var(--lighter)',
+                                        padding: '1rem',
+                                        borderRadius: '8px',
+                                        marginBottom: '1rem',
+                                        fontSize: '0.9rem'
+                                    }}>
+                                        <p style={{ margin: '0.5rem 0' }}>💰 Stipend: <b style={{ color: 'var(--success)' }}>{item.stipend}</b></p>
+                                        <p style={{ margin: '0.5rem 0' }}>⏰ Deadline: <b>{item.expDate}</b></p>
+                                        <p style={{ margin: '0.5rem 0' }}>🌐 <a href={item.compWebsite} target="_blank" rel="noreferrer" style={{ color: 'var(--primary)' }}>{item.compWebsite}</a></p>
+                                    </div>
+
+                                    <div style={{ fontSize: '0.85rem', marginBottom: '1rem' }}>
+                                        <p style={{ margin: '0.25rem 0' }}>📧 {item.email}</p>
+                                        <p style={{ margin: '0.25rem 0' }}>📱 {item.mobile}</p>
+                                    </div>
+
+                                    <a
+                                        href={item.applyPage}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="action-button"
+                                        style={{ display: 'block', textAlign: 'center' }}
+                                    >
+                                        Apply Now →
+                                    </a>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="empty-state">
+                            <p>📭 No internships found</p>
+                            {search && <p style={{ fontSize: '0.9rem' }}>Try adjusting your search criteria</p>}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
-        :
-        null}
-
-      </center>
-
-     <br /><br /><br /><br /><br /><br />
-
-    </div>
-  )
+    )
 }
 
 export default Internship

@@ -1,96 +1,137 @@
-import React,{useState,useEffect} from 'react'
-import { NavLink } from 'react-router-dom'
+import React, { useState, useEffect } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
 import axios from 'axios'
-
+import { API_URL } from '../config'
+import vce from '../components/vce.png'
+import '../headers/Header.css'
 
 const Header = () => {
-    const [presentuser,setpresentuser] = useState("")
-    useEffect(()=>{
-        
-        axios.get('https://vjitstudentshubserver.cyclic.app/getpresentuser',{
-            headers : {
-                'x-token' : localStorage.getItem('token')
+    const [presentuser, setpresentuser] = useState("")
+    const [menuOpen, setMenuOpen] = useState(false)
+    const navigate = useNavigate()
+
+    useEffect(() => {
+        axios.get(`${API_URL}/getpresentuser`, {
+            headers: {
+                'x-token': localStorage.getItem('token')
             }
         }).then(res => setpresentuser(res.data[0]))
-    },[])
+    }, [])
+
+    const handleLogout = () => {
+        localStorage.clear()
+        navigate('/login')
+    }
+
     return (
-        <nav className="navbar bg-dark justify-content-center" style={{backgroundColor:"grey"}}>
+        <nav className="modern-navbar">
+            <div className="nav-container">
+                {/* Logo Section */}
+                <div className="nav-logo">
+                    <img src={vce} alt="Vasavi College" className='nav-logo-img' />
+                    <div className='logo-text'>
+                        <h3 className='nav-college-name'>Vasavi</h3>
+                        <h4 className='nav-brand-name'>Hub</h4>
+                    </div>
+                </div>
 
-            
-            <li className="nav-link ">
-                <NavLink to="/Dashboard" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    All Profiles
-                </NavLink>
-            </li>
+                {/* Hamburger Menu */}
+                <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
 
-            {presentuser !=="A" ?
+                {/* Navigation Links */}
+                <div className={`nav-menu ${menuOpen ? 'active' : ''}`}>
+                    <NavLink 
+                        to="/Dashboard" 
+                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                    >
+                        📚 All Profiles
+                    </NavLink>
 
-            <li className="nav-link ">
-                <NavLink to="/myprofile" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    My Profile
-                </NavLink>
-            </li>
-            :
-            <li className="nav-link ">
-                <NavLink to="/aluminiprofile" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    My Profile
-                </NavLink>
-            </li>
-            }
+                    {presentuser !== "A" ? (
+                        <NavLink 
+                            to="/myprofile" 
+                            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                        >
+                            👤 My Profile
+                        </NavLink>
+                    ) : (
+                        <NavLink 
+                            to="/aluminiprofile" 
+                            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                        >
+                            🎓 My Profile
+                        </NavLink>
+                    )}
 
-            <li className="nav-link">
-                <NavLink to="/languages" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    Courses
-                </NavLink>
-            </li>
+                    <NavLink 
+                        to="/courses" 
+                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                    >
+                        📖 Courses
+                    </NavLink>
 
-            <li className="nav-link">
-                <NavLink to="/mentors" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    Mentors
-                </NavLink>
-            </li>
-            
-            
+                    <NavLink 
+                        to="/mentors" 
+                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                    >
+                        🎯 Mentors
+                    </NavLink>
 
-            <li className="nav-link ">
-                <NavLink to="/project" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    student Projects
-                </NavLink>
-            </li>
+                    <NavLink 
+                        to="/project" 
+                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                    >
+                        💼 Projects
+                    </NavLink>
 
-            <li className="nav-link">
-                <NavLink to="/requirements" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    Any requirements
-                </NavLink>
-            </li>
+                    <NavLink 
+                        to="/requirements" 
+                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                    >
+                        🔗 Requirements
+                    </NavLink>
 
-            {presentuser !=="A" ? 
+                    {presentuser !== "A" && (
+                        <NavLink 
+                            to="/bme" 
+                            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                            onClick={() => setMenuOpen(false)}
+                        >
+                            📅 Events
+                        </NavLink>
+                    )}
 
-            <li className="nav-link">
-                <NavLink to="/bme" className="nav-link" activeclassname="btn btn-primary" activestyle={{color:"white"}}>
-                    Book My Event
-                </NavLink>
-            </li>
+                    <NavLink 
+                        to="/contact" 
+                        className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => setMenuOpen(false)}
+                    >
+                        ☰ More
+                    </NavLink>
 
-            :
-            <li className="nav-link">
-                
-                    Book My Event
-                
-            </li>}
-
-            <li className="nav-link">
-                <NavLink to="/contact" className="nav-link" style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    More...
-                </NavLink>
-            </li>
-            
-            <li className="nav-link">
-                <NavLink to="/login" onClick={()=>localStorage.clear()} style={({ isActive }) => ({ color: isActive ? 'orange' : 'white' })}>
-                    Logout
-                </NavLink>
-            </li>
-
+                    {/* Logout Button */}
+                    <button 
+                        className='nav-logout-btn'
+                        onClick={() => {
+                            handleLogout()
+                            setMenuOpen(false)
+                        }}
+                    >
+                        🚪 Logout
+                    </button>
+                </div>
+            </div>
         </nav>
     )
 }

@@ -1,89 +1,129 @@
-import React,{useState} from 'react'
-import { Link,Navigate } from 'react-router-dom'
+import React, { useState } from 'react'
+import { Link, Navigate } from 'react-router-dom'
 import axios from 'axios'
 import './Login.css'
-
+import { API_URL } from '../config'
+import vce from "./vce.png"
 
 const Login = () => {
-    const [auth,setAuth] = useState(false)
-    const [auth2,setAuth2] = useState(false)
-    const [data,seData] = useState({
-        email : '',
-        password : '',
+    const [auth, setAuth] = useState(false)
+    const [auth2, setAuth2] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState('')
+    const [data, seData] = useState({
+        email: '',
+        password: '',
     })
-    const {email,password} = data
-    const changeHandler = e =>{
-        seData({...data,[e.target.name]:e.target.value})
+    const { email, password } = data
+    
+    const changeHandler = e => {
+        seData({ ...data, [e.target.name]: e.target.value })
+        setError('')
     }
-    const submitHandler = e =>{
-        e.preventDefault();
-        axios.post('https://vjitstudentshubserver.cyclic.app/login',data).then(
-            res => { 
-                
-                
-                if(res.data.token)
-                    {
-                        localStorage.setItem('token',res.data.token);
-                        if(res.data.id[0]==='A'){
-                            setAuth2(true)
-                        }else{
-                            setAuth(true)
-                        }
-                        
+    
+    const submitHandler = e => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+        
+        axios.post(`${API_URL}/login`, data)
+            .then(res => {
+                setLoading(false)
+                if (res.data.token) {
+                    localStorage.setItem('token', res.data.token)
+                    if (res.data.id[0] === 'A') {
+                        setAuth2(true)
+                    } else {
+                        setAuth(true)
                     }
-                else{
-                        alert(res.data);
-                }}
-            )
+                } else {
+                    setError(res.data || 'Login failed. Please try again.')
+                }
+            })
+            .catch(err => {
+                setLoading(false)
+                setError(err.response?.data || 'An error occurred. Please try again.')
+            })
     }
-                                                                                //2 if(localStorage.getItem('token')){
-                                                                                //2     return <Redirect to='/dashboard' />
-                                                                                //2 }
 
-    if(auth){
+    if (auth) {
         return <Navigate to='/myprofile' />
     }
-    if(auth2){
+    if (auth2) {
         return <Navigate to='/aluminiprofile' />
     }
 
     return (
+        <div className='login-wrapper'>
+            <div className='login-container'>
+                {/* Left Side - Branding */}
+                <div className='login-brand'>
+                    <img src={vce} alt="Vasavi College Logo" className='brand-logo-img' />
+                    <h3 className='college-tagline'>Vasavi College of Engineering</h3>
+                    <h1>Students Hub</h1>
+                    <p>Connect, Collaborate & Grow</p>
+                </div>
 
-           
-        <div className='con' >
-        <nav className="navbar bg-dark justify-content-left">
-            <h1 className='heading' style={{"marginLeft":"5px"}}>
-                <Link to='/'>VJIT'ians Hub</Link>
-            </h1>
-            <div className="justify-content-left" >
-                <h5 >
-                    <Link to="/register" className="btn btn-secondary" style={{margin:"12px"}}>Register</Link>
-                    <Link to="/login" className="btn btn-secondary" style={{marginRight:"10px"}} >Login</Link>&nbsp;&nbsp;
-                </h5>
+                {/* Right Side - Form */}
+                <div className='login-form-wrapper'>
+                    <div className='login-form-content'>
+                        <h2>Welcome Back</h2>
+                        <p className='login-subtitle'>Sign in to your account</p>
+
+                        {error && <div className='error-message'>{error}</div>}
+
+                        <form onSubmit={submitHandler}>
+                            <div className='form-group'>
+                                <label>Email Address</label>
+                                <input
+                                    type="email"
+                                    placeholder="you@example.com"
+                                    name="email"
+                                    value={email}
+                                    onChange={changeHandler}
+                                    required
+                                />
+                            </div>
+
+                            <div className='form-group'>
+                                <label>Password</label>
+                                <input
+                                    type="password"
+                                    placeholder="Enter your password"
+                                    name="password"
+                                    value={password}
+                                    onChange={changeHandler}
+                                    required
+                                />
+                                <Link to="/forgetpassword" className='forgot-password'>
+                                    Forgot password?
+                                </Link>
+                            </div>
+
+                            <button 
+                                type="submit" 
+                                className="btn-login-submit"
+                                disabled={loading}
+                            >
+                                {loading ? 'Signing in...' : 'Sign In'}
+                            </button>
+                        </form>
+
+                        <div className='login-divider'>OR</div>
+
+                        <p className='login-footer'>
+                            Don't have an account? 
+                            <Link to="/register"> Create one</Link>
+                        </p>
+                    </div>
+                </div>
             </div>
-            
-        </nav>
-        <div  className='box'>             
-            <section className="container">
-                <h1 className="large " style={{"color":"orange","marginTop":"100px","marginBottom":"1rem"  }} >Sign In</h1>
-                <p className="lead" style={{"paddingBottom":"1rem"}}><b>Sign into Your Account</b></p>
-                <form onSubmit={submitHandler}>
-                    <input className="form-control-lg m-1 border" style={{width:"50%"}} type="email"    placeholder="Enter email"    name="email" value={email}   onChange={changeHandler} /><br /><br />
-                    <input className="form-control-lg m-1 border" style={{width:"50%"}} type="password" placeholder="Enter password" name="password" value={password} onChange={changeHandler} /><br /><br />
-                    <input type="submit" className="btn btn-primary" value="login"  style={{"marginBottom":"1rem"}} />
-                </form>
-                <p>
-                    Don't know password? <Link to="/forgetpassword">Forget Password</Link>
-                </p>
-                <p className='bottom' style={{"marginBottom":"2rem"}}>
-                    Don't have any account? <Link to="/register">Sign Up</Link>
-                </p>
-            </section>
-            </div>
+
+            {/* Background Elements */}
+            <div className='blob-1'></div>
+            <div className='blob-2'></div>
         </div>
-
-    )  
+    )
 }
 
 export default Login
- 
