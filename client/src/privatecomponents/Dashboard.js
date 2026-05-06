@@ -10,6 +10,8 @@ const Dashboard = () => {
     const [data, setData] = useState([]);
     const [recommendedStudents, setRecommendedStudents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [feedbackMap, setFeedbackMap] = useState({});
+    const [feedbackLoading, setFeedbackLoading] = useState({});
 
     useEffect(() => {
         const fetchProfiles = async () => {
@@ -45,8 +47,39 @@ const Dashboard = () => {
         fetchProfiles();
         if (!search) {
             fetchRecommendations();
+            fetchFeedback();
         }
     }, [search]);
+
+    // Load existing feedback state
+    const fetchFeedback = async () => {
+        try {
+            const res = await axios.get(`${API_URL}/recommendations/feedback`, {
+                headers: { 'x-token': localStorage.getItem('token') }
+            });
+            setFeedbackMap(res.data);
+        } catch (err) {
+            console.error('Failed to fetch feedback', err);
+        }
+    };
+
+    // Handle thumbs up/down feedback
+    const handleFeedback = async (recommendedUserId, feedback) => {
+        setFeedbackLoading(prev => ({ ...prev, [recommendedUserId]: true }));
+        try {
+            await axios.post(`${API_URL}/recommendations/feedback`, {
+                recommendedUserId,
+                feedback
+            }, {
+                headers: { 'x-token': localStorage.getItem('token') }
+            });
+            setFeedbackMap(prev => ({ ...prev, [recommendedUserId]: feedback }));
+        } catch (err) {
+            console.error('Failed to submit feedback', err);
+        } finally {
+            setFeedbackLoading(prev => ({ ...prev, [recommendedUserId]: false }));
+        }
+    };
 
 
     if (!localStorage.getItem('token')) {
@@ -100,6 +133,19 @@ const Dashboard = () => {
                             <h2 className="section-title">🎯 Recommended Peers</h2>
                             <p className="section-subtitle">Based on skills, projects, branch & experience</p>
                         </div>
+
+                        {/* GAP 2: Cold-start profile completion banner */}
+                        {recommendedStudents[0]?.isFallback && (
+                            <div className="cold-start-banner">
+                                <span className="banner-icon">💡</span>
+                                <div className="banner-text">
+                                    <strong>Complete your profile for better matches!</strong>
+                                    <p>Add your skills, projects, and bio to get AI-powered recommendations instead of branch-based suggestions.</p>
+                                </div>
+                                <Link to="/myprofile" className="banner-btn">Update Profile</Link>
+                            </div>
+                        )}
+
                         <div className="profiles-grid">
                             {recommendedStudents.map((profile, index) => (
                                 <div className='profile-card-wrapper' key={`rec-${index}`}>
@@ -130,6 +176,19 @@ const Dashboard = () => {
                                                 </div>
                                             )}
 
+                                            {/* GAP 1: Explainable Match Reasons */}
+                                            {profile.matchReasons && profile.matchReasons.length > 0 && (
+                                                <div className="match-reasons">
+                                                    <p className="reasons-title">Why this match:</p>
+                                                    {profile.matchReasons.map((reason, idx) => (
+                                                        <div key={idx} className={`reason-item reason-${reason.type}`}>
+                                                            <span className="reason-icon">{reason.icon}</span>
+                                                            <span className="reason-text">{reason.text}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+
                                             <div className="stats-row">
                                                 <div className="stat-item">
                                                     <span className="stat-number">{profile.skillCount || 0}</span>
@@ -155,6 +214,26 @@ const Dashboard = () => {
                                                     )}
                                                 </div>
                                             )}
+
+                                            {/* GAP 3: Feedback Buttons */}
+                                            <div className="feedback-row">
+                                                <button
+                                                    className={`feedback-btn feedback-up ${feedbackMap[profile._id] === 'positive' ? 'active' : ''}`}
+                                                    onClick={() => handleFeedback(profile._id, 'positive')}
+                                                    disabled={feedbackLoading[profile._id]}
+                                                    title="Good recommendation"
+                                                >
+                                                    👍
+                                                </button>
+                                                <button
+                                                    className={`feedback-btn feedback-down ${feedbackMap[profile._id] === 'negative' ? 'active' : ''}`}
+                                                    onClick={() => handleFeedback(profile._id, 'negative')}
+                                                    disabled={feedbackLoading[profile._id]}
+                                                    title="Not relevant"
+                                                >
+                                                    👎
+                                                </button>
+                                            </div>
 
                                             <Link to={`/indprofile/${profile._id}`} className="btn-view-profile">
                                                 View Profile

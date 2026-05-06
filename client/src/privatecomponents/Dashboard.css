@@ -520,3 +520,209 @@
     height: 80px;
   }
 }
+
+/* ============================================
+   GAP 1: EXPLAINABLE MATCH REASONS
+   Shows WHY each recommendation was made
+   ============================================ */
+.match-reasons {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.reasons-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem !important;
+  text-align: left;
+}
+
+.reason-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  padding: 0.25rem 0;
+  font-size: 0.8rem;
+}
+
+.reason-icon {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.reason-text {
+  color: var(--dark);
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* Reason type-specific colors */
+.reason-shared_skills {
+  color: #7c3aed;
+}
+
+.reason-same_branch {
+  color: #0284c7;
+}
+
+.reason-similar_experience {
+  color: #059669;
+}
+
+.reason-professional {
+  color: #0891b2;
+}
+
+.reason-project_overlap {
+  color: #d97706;
+}
+
+.reason-semantic {
+  color: #6366f1;
+}
+
+.reason-branch_fallback {
+  color: #0284c7;
+}
+
+.reason-profile_tip {
+  color: #f59e0b;
+}
+
+/* ============================================
+   GAP 2: COLD-START PROFILE COMPLETION BANNER
+   Shown when user has sparse profile data
+   ============================================ */
+.cold-start-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  animation: slideInUp 0.6s ease-out;
+}
+
+.banner-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.banner-text {
+  flex: 1;
+}
+
+.banner-text strong {
+  display: block;
+  color: #92400e;
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.banner-text p {
+  color: #a16207;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.banner-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+  text-decoration: none;
+  padding: 0.6rem 1.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.banner-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);
+  color: white;
+  text-decoration: none;
+}
+
+/* ============================================
+   GAP 3: FEEDBACK BUTTONS (Thumbs Up/Down)
+   Enables implicit feedback loop for learning
+   ============================================ */
+.feedback-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+}
+
+.feedback-btn {
+  background: var(--lighter);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.feedback-btn:hover {
+  transform: scale(1.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.feedback-up:hover,
+.feedback-up.active {
+  background: #dcfce7;
+  border-color: #10b981;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.feedback-down:hover,
+.feedback-down.active {
+  background: #fee2e2;
+  border-color: #ef4444;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.feedback-btn.active {
+  transform: scale(1.1);
+}
+
+.feedback-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Responsive adjustments for new elements */
+@media (max-width: 768px) {
+  .cold-start-banner {
+    flex-direction: column;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .match-reasons {
+    padding: 0.6rem;
+  }
+
+  .reason-item {
+    font-size: 0.75rem;
+  }
+}
