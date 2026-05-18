@@ -21,8 +21,7 @@ const Myprofile = () => {
     const [newlinkedin, setNewlinkedin] = useState("")
     const [deleteConfirm, setDeleteConfirm] = useState(false)
 
-    var x = window.location.origin + "/indprofile/"
-    var y = window.location.origin + "/indprofile2/"
+
 
     useEffect(() => {
         axios.get(`${API_URL}/myprofile`, {
@@ -114,12 +113,6 @@ const Myprofile = () => {
         }
     }
 
-    const msghandler = (allow) => {
-        const endpoint = allow ? `${API_URL}/msgallow/${data._id}` : `${API_URL}/msgblock/${data._id}`
-        axios.put(endpoint).then(
-            response => { addToast(response.data.message, 'success'); setData(response.data.update) }
-        ).catch(error => addToast("Error updating message preference", 'error'))
-    }
 
     if (!localStorage.getItem('token')) {
         return <Navigate to='/login' />
@@ -194,11 +187,11 @@ const Myprofile = () => {
                         <div className='edit-form-card'>
                             <h3>Update GitHub</h3>
                             <form onSubmit={githubhandler}>
-                                <input 
-                                    type="text" 
-                                    placeholder="https://github.com/username" 
-                                    value={newgithub} 
-                                    onChange={e => setNewgithub(e.target.value)} 
+                                <input
+                                    type="text"
+                                    placeholder="https://github.com/username"
+                                    value={newgithub}
+                                    onChange={e => setNewgithub(e.target.value)}
                                     required
                                 />
                                 <div className='form-buttons'>
@@ -213,11 +206,11 @@ const Myprofile = () => {
                         <div className='edit-form-card'>
                             <h3>Update LinkedIn</h3>
                             <form onSubmit={linkedinhandler}>
-                                <input 
-                                    type="text" 
-                                    placeholder="https://www.linkedin.com/in/username" 
-                                    value={newlinkedin} 
-                                    onChange={e => setNewlinkedin(e.target.value)} 
+                                <input
+                                    type="text"
+                                    placeholder="https://www.linkedin.com/in/username"
+                                    value={newlinkedin}
+                                    onChange={e => setNewlinkedin(e.target.value)}
                                     required
                                 />
                                 <div className='form-buttons'>
@@ -239,10 +232,10 @@ const Myprofile = () => {
 
                         {editSection === 'skills' ? (
                             <form onSubmit={skillsubmithandler} className='edit-form'>
-                                <textarea 
-                                    placeholder="Enter skills separated by commas" 
-                                    value={newskill} 
-                                    onChange={e => setNewskill(e.target.value)} 
+                                <textarea
+                                    placeholder="Enter skills separated by commas"
+                                    value={newskill}
+                                    onChange={e => setNewskill(e.target.value)}
                                     rows="3"
                                 />
                                 <button type="submit" className='btn-submit'>Save Skills</button>
@@ -267,10 +260,10 @@ const Myprofile = () => {
 
                         {editSection === 'bio' ? (
                             <form onSubmit={descriptionsubmithandler} className='edit-form'>
-                                <textarea 
-                                    placeholder="Tell us about yourself..." 
-                                    value={description} 
-                                    onChange={e => setDescription(e.target.value)} 
+                                <textarea
+                                    placeholder="Tell us about yourself..."
+                                    value={description}
+                                    onChange={e => setDescription(e.target.value)}
                                     rows="4"
                                 />
                                 <button type="submit" className='btn-submit'>Save Bio</button>
@@ -293,10 +286,10 @@ const Myprofile = () => {
 
                         {editSection === 'projects' ? (
                             <form onSubmit={projectsubmithandler} className='edit-form'>
-                                <textarea 
-                                    placeholder="Describe your projects..." 
-                                    value={project} 
-                                    onChange={e => setProject(e.target.value)} 
+                                <textarea
+                                    placeholder="Describe your projects..."
+                                    value={project}
+                                    onChange={e => setProject(e.target.value)}
                                     rows="4"
                                 />
                                 <button type="submit" className='btn-submit'>Save Projects</button>

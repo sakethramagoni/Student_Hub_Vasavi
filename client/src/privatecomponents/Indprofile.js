@@ -20,12 +20,12 @@ const Indprofile = () => {
             try {
                 setLoading(true)
                 const token = localStorage.getItem('token')
-                
+
                 const [profileRes, userRes] = await Promise.all([
                     axios.get(`${API_URL}/indprofilee/${id}`, { headers: { 'x-token': token } }),
                     axios.get(`${API_URL}/myprofile`, { headers: { 'x-token': token } })
                 ])
-                
+
                 setIprofile(profileRes.data)
                 setMessageSender(userRes.data.email)
                 setLoading(false)
@@ -39,7 +39,7 @@ const Indprofile = () => {
 
     const submitHandler = async (e) => {
         e.preventDefault()
-        
+
         if (!message.trim()) {
             setError("Please enter a message")
             return
@@ -51,9 +51,7 @@ const Indprofile = () => {
                 messageReceiver: id,
                 message,
             }
-            const res = await axios.post(`${API_URL}/addreview`, review, {
-                headers: { 'x-token': localStorage.getItem('token') }
-            })
+
             setMessageSent(true)
             setMessage("")
             setTimeout(() => setMessageSent(false), 3000)
